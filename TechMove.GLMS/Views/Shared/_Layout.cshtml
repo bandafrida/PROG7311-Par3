@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechMove.GLMS</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TechMove.GLMS.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="d-flex">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar p-3">
+            <h4 class="text-white">GLMS</h4>
+            <hr class="text-white" />
+
+            <ul class="nav flex-column">
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">🏠 Dashboard</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Contracts" asp-action="Index">📄 Contracts</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="ServiceRequests" asp-action="Index">🚚 Service Requests</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Privacy">🔒 Privacy</a>
+                </li>
+
+            </ul>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="content flex-grow-1 p-4">
+            @RenderBody()
+        </div>
+
+    </div>
+</body>
+</html>

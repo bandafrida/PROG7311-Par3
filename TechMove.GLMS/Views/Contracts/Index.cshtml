@@ -1,0 +1,61 @@
+﻿@model IEnumerable<TechMove.GLMS.Models.Contract>
+
+<h2>Contracts</h2>
+
+<a class="btn btn-primary mb-3" asp-action="Create">Create New Contract</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client ID</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Agreement</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var contract in Model)
+        {
+            <tr>
+                <td>@contract.ContractId</td>
+                <td>@contract.ClientId</td>
+                <td>@contract.StartDate.ToShortDateString()</td>
+                <td>@contract.EndDate.ToShortDateString()</td>
+
+                <td>
+                    @if (contract.Status == "Active")
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else if (contract.Status == "Expired")
+                    {
+                        <span class="badge bg-danger">Expired</span>
+                    }
+                    else if (contract.Status == "On Hold")
+                    {
+                        <span class="badge bg-warning text-dark">On Hold</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Draft</span>
+                    }
+                </td>
+
+                <td>
+                    @if (!string.IsNullOrEmpty(contract.AgreementFilePath))
+                    {
+                        <a href="@contract.AgreementFilePath" target="_blank" class="btn btn-sm btn-info">
+                            Download PDF
+                        </a>
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

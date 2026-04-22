@@ -1,0 +1,48 @@
+﻿@model TechMove.GLMS.Models.ServiceRequest
+
+<h2>Create Service Request</h2>
+
+<form asp-action="Create">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="form-group">
+        <label>Select Contract</label>
+        <select asp-for="ContractId" class="form-control" asp-items="ViewBag.Contracts"></select>
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Cost (USD)</label>
+        <input asp-for="Cost" id="usdInput" class="form-control" />
+    </div>
+
+    <p id="zarOutput" style="font-weight:bold;"></p>
+
+    <div class="form-group">
+        <label>Status</label>
+        <input asp-for="Status" class="form-control" />
+    </div>
+
+    <br />
+    <button type="submit" class="btn btn-success">Create</button>
+</form>
+
+<script>
+    document.getElementById("usdInput").addEventListener("input", async function() {
+        let usd = this.value;
+
+        if (usd) {
+            let response = await fetch("https://api.exchangerate-api.com/v4/latest/USD");
+            let data = await response.json();
+            let rate = data.rates.ZAR;
+
+            let zar = usd * rate;
+            document.getElementById("zarOutput").innerText = "ZAR: " + zar.toFixed(2);
+        }
+    });
+</script>
