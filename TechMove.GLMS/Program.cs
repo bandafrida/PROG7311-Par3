@@ -9,7 +9,7 @@ builder.Services.AddControllersWithViews();
 
 // ✅ Add Database (VERY IMPORTANT)
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // ✅ Add Currency API Service
 builder.Services.AddHttpClient<CurrencyService>();
