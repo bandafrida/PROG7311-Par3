@@ -2,7 +2,9 @@
 
 <h2>Service Requests</h2>
 
-<a class="btn btn-success mb-3" asp-action="Create">Create New Request</a>
+<a asp-action="Create" class="btn btn-success mb-3">
+    Create New Service Request
+</a>
 
 <table class="table table-striped table-bordered">
     <thead>
@@ -13,18 +15,25 @@
             <th>Cost (USD)</th>
             <th>Local Cost (ZAR)</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
+
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var request in Model)
         {
             <tr>
-                <td>@item.ServiceRequestId</td>
-                <td>@item.ContractId</td>
-                <td>@item.Description</td>
-                <td>@item.Cost</td>
-                <td>@item.LocalCost</td>
-                <td>@item.Status</td>
+                <td>@request.ServiceRequestId</td>
+                <td>@request.ContractId</td>
+                <td>@request.Description</td>
+                <td>@request.Cost</td>
+                <td>@request.LocalCost</td>
+                <td>@request.Status</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@request.ServiceRequestId" class="btn btn-info btn-sm">Details</a>
+                    <a asp-action="Edit" asp-route-id="@request.ServiceRequestId" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@request.ServiceRequestId" class="btn btn-danger btn-sm">Delete</a>
+                </td>
             </tr>
         }
     </tbody>

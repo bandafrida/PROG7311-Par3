@@ -1,23 +1,60 @@
 ﻿<div class="container mt-4">
-    <h2 class="text-center">GLMS Dashboard</h2>
 
-    <div class="row mt-4">
+    <h2 class="text-center mb-5">GLMS Dashboard</h2>
 
-        <div class="row mt-4">
-            <div class="col-md-6">
+    <div class="row">
+
+        <!-- CLIENTS -->
+        <div class="col-md-4 mb-4">
+            <a asp-controller="Clients" asp-action="Index" class="text-decoration-none">
+
+                <div class="dashboard-card dashboard-info">
+
+                    <h4>Clients</h4>
+
+                    <p>
+                        Manage logistics clients and regional information
+                    </p>
+
+                </div>
+
+            </a>
+        </div>
+
+        <!-- CONTRACTS -->
+        <div class="col-md-4 mb-4">
+            <a asp-controller="Contracts" asp-action="Index" class="text-decoration-none">
+
                 <div class="dashboard-card dashboard-primary">
-                    <h4>Contracts</h4>
-                    <p>Manage contracts</p>
-                </div>
-            </div>
 
-            <div class="col-md-6">
-                <div class="dashboard-card dashboard-success">
-                    <h4>Service Requests</h4>
-                    <p>Track logistics operations</p>
+                    <h4>Contracts</h4>
+
+                    <p>
+                        Manage contracts, agreements, and status workflows
+                    </p>
+
                 </div>
-            </div>
+
+            </a>
+        </div>
+
+        <!-- SERVICE REQUESTS -->
+        <div class="col-md-4 mb-4">
+            <a asp-controller="ServiceRequests" asp-action="Index" class="text-decoration-none">
+
+                <div class="dashboard-card dashboard-success">
+
+                    <h4>Service Requests</h4>
+
+                    <p>
+                        Track logistics operations and currency conversions
+                    </p>
+
+                </div>
+
+            </a>
         </div>
 
     </div>
+
 </div>

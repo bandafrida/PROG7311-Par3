@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="TechMove.GLMS.Tests/TechMove.GLMS.Tests.csproj" Id="1d1fa380-1ad7-4d83-aa85-faf1cd17e5b6" />
   <Project Path="TechMove.GLMS/TechMove.GLMS.csproj" />
 </Solution>

@@ -1,0 +1,25 @@
+﻿@model TechMove.GLMS.Models.Client
+
+<h2>Client Details</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>ID</th>
+        <td>@Model.ClientId</td>
+    </tr>
+    <tr>
+        <th>Client Name</th>
+        <td>@Model.Name</td>
+    </tr>
+    <tr>
+        <th>Contact Details</th>
+        <td>@Model.ContactDetails</td>
+    </tr>
+    <tr>
+        <th>Region</th>
+        <td>@Model.Region</td>
+    </tr>
+</table>
+
+<a asp-action="Edit" asp-route-id="@Model.ClientId" class="btn btn-warning">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

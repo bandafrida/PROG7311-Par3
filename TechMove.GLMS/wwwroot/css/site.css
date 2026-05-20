@@ -4,14 +4,17 @@ html {
 }
 
 body {
-    background-color: #f4f6f9;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
     margin-bottom: 60px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #f8fafc, #e0f2fe);
+    background-attachment: fixed;
 }
 
 /* 🔝 NAVBAR */
 .navbar {
-    background-color: #1f2d3d !important;
+    background: rgba(31, 45, 61, 0.82) !important;
+    backdrop-filter: blur(12px);
 }
 
 .navbar-brand {
@@ -20,7 +23,7 @@ body {
 }
 
 .nav-link {
-    color: #d1d5db !important;
+    color: #e5e7eb !important;
     transition: 0.3s;
 }
 
@@ -30,120 +33,142 @@ body {
 
 /* 🧾 HEADINGS */
 h1, h2, h3 {
-    font-weight: 600;
-    color: #2c3e50;
+    font-weight: 700;
+    color: #1e293b;
 }
 
-/* 📦 CARDS */
-.card {
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+/* 📦 GLASS CARDS */
+.card,
+.table,
+form {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
 }
 
 /* 🔘 BUTTONS */
 .btn {
-    border-radius: 8px;
-    font-weight: 500;
+    border-radius: 10px;
+    font-weight: 600;
     transition: 0.2s ease-in-out;
 }
 
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
 .btn-primary {
-    background-color: #2563eb;
+    background: rgba(37, 99, 235, 0.88);
     border: none;
 }
 
     .btn-primary:hover {
-        background-color: #1e40af;
+        background: rgba(30, 64, 175, 0.95);
     }
 
 .btn-success {
-    background-color: #16a34a;
+    background: rgba(22, 163, 74, 0.88);
     border: none;
 }
 
     .btn-success:hover {
-        background-color: #166534;
+        background: rgba(20, 83, 45, 0.95);
     }
 
 /* 🧾 TABLES */
 .table {
-    background-color: #ffffff;
-    border-radius: 10px;
     overflow: hidden;
 }
 
     .table th {
-        background-color: #1f2d3d;
+        background: rgba(31, 45, 61, 0.86);
         color: #ffffff;
         text-align: center;
     }
 
     .table td {
         vertical-align: middle;
+        background: rgba(255, 255, 255, 0.45);
     }
 
 /* 🎯 BADGES */
 .badge {
-    padding: 6px 10px;
+    padding: 7px 11px;
     font-size: 0.8rem;
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 /* 📝 FORMS */
+form {
+    padding: 22px;
+}
+
 .form-control {
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.7);
+    background: rgba(255, 255, 255, 0.78);
 }
 
     .form-control:focus {
         border-color: #2563eb;
-        box-shadow: 0 0 5px rgba(37, 99, 235, 0.4);
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.18);
     }
 
 /* ⚠️ VALIDATION */
 .text-danger {
     font-size: 0.9rem;
+    font-weight: 500;
 }
 
 /* 📊 DASHBOARD */
 .dashboard-card {
-    padding: 20px;
-    border-radius: 12px;
+    padding: 28px;
+    border-radius: 18px;
     text-align: center;
     color: white;
+    min-height: 160px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    transition: 0.25s ease;
 }
 
+    .dashboard-card:hover {
+        transform: translateY(-6px);
+    }
+
 .dashboard-primary {
-    background: linear-gradient(135deg, #2563eb, #1e3a8a);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(30, 58, 138, 0.85));
 }
 
 .dashboard-success {
-    background: linear-gradient(135deg, #16a34a, #14532d);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.85), rgba(20, 83, 45, 0.85));
+}
+
+.dashboard-info {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(3, 105, 161, 0.85));
 }
 
 /* 📎 FILE LINKS */
 a.btn-info {
-    background-color: #0ea5e9;
+    background: rgba(14, 165, 233, 0.88);
     border: none;
+    color: white;
 }
 
     a.btn-info:hover {
-        background-color: #0369a1;
+        background: rgba(3, 105, 161, 0.95);
+        color: white;
     }
-
-/* 📱 RESPONSIVE */
-@media (max-width: 768px) {
-    .table {
-        font-size: 12px;
-    }
-}
 
 /* 📌 SIDEBAR */
 .sidebar {
     width: 220px;
     height: 100vh;
-    background-color: #1f2d3d;
+    background: rgba(31, 45, 61, 0.82);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
     position: fixed;
 }
 
@@ -152,22 +177,40 @@ a.btn-info {
     }
 
     .sidebar .nav-link {
-        color: #cbd5e1;
-        padding: 10px;
-        border-radius: 6px;
-        margin-bottom: 5px;
+        color: #e2e8f0 !important;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 6px;
         display: block;
-        transition: 0.2s;
+        transition: 0.25s;
     }
 
         .sidebar .nav-link:hover {
-            background-color: #2563eb;
-            color: #ffffff;
+            background: rgba(37, 99, 235, 0.65);
+            color: #ffffff !important;
         }
 
 /* 📌 MAIN CONTENT */
 .content {
     margin-left: 220px;
-    background-color: #f4f6f9;
     min-height: 100vh;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* 📱 RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .content {
+        margin-left: 0;
+    }
+
+    .table {
+        font-size: 12px;
+    }
 }

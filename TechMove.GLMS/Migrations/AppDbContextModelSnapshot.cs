@@ -47,7 +47,6 @@ namespace TechMove.GLMS.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("AgreementFilePath")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ClientId")
@@ -114,7 +113,7 @@ namespace TechMove.GLMS.Migrations
             modelBuilder.Entity("TechMove.GLMS.Models.ServiceRequest", b =>
                 {
                     b.HasOne("TechMove.GLMS.Models.Contract", "Contract")
-                        .WithMany("ServiceRequests")
+                        .WithMany()
                         .HasForeignKey("ContractId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -125,11 +124,6 @@ namespace TechMove.GLMS.Migrations
             modelBuilder.Entity("TechMove.GLMS.Models.Client", b =>
                 {
                     b.Navigation("Contracts");
-                });
-
-            modelBuilder.Entity("TechMove.GLMS.Models.Contract", b =>
-                {
-                    b.Navigation("ServiceRequests");
                 });
 #pragma warning restore 612, 618
         }

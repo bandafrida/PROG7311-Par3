@@ -1,0 +1,36 @@
+﻿@model IEnumerable<TechMove.GLMS.Models.Client>
+
+<h2>Clients</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Create New Client
+</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client Name</th>
+            <th>Contact Details</th>
+            <th>Region</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var client in Model)
+        {
+            <tr>
+                <td>@client.ClientId</td>
+                <td>@client.Name</td>
+                <td>@client.ContactDetails</td>
+                <td>@client.Region</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@client.ClientId" class="btn btn-info btn-sm">Details</a>
+                    <a asp-action="Edit" asp-route-id="@client.ClientId" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@client.ClientId" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
