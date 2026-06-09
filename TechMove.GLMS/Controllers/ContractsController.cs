@@ -1,43 +1,28 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using TechMove.GLMS.Data;
 using TechMove.GLMS.Models;
+using TechMove.GLMS.Services;
 
 namespace TechMove.GLMS.Controllers
 {
     public class ContractsController : Controller
     {
-        private readonly AppDbContext _context;
+        private readonly ApiService _apiService;
 
-        public ContractsController(AppDbContext context)
+        public ContractsController(ApiService apiService)
         {
-            _context = context;
+            _apiService = apiService;
         }
 
-        public IActionResult Index(string status, DateTime? startDate, DateTime? endDate)
+        public async Task<IActionResult> Index()
         {
-            var contracts = _context.Contracts.AsQueryable();
-
-            if (!string.IsNullOrEmpty(status))
-                contracts = contracts.Where(c => c.Status == status);
-
-            if (startDate.HasValue)
-                contracts = contracts.Where(c => c.StartDate >= startDate.Value);
-
-            if (endDate.HasValue)
-                contracts = contracts.Where(c => c.EndDate <= endDate.Value);
-
-            if (!contracts.Any())
-            {
-                ViewBag.Message = "No contracts found matching your search.";
-            }
-
-            return View(contracts.ToList());
+            var contracts = await _apiService.GetAsync<Contract>("api/contracts");
+            return View(contracts);
         }
 
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            LoadClientsDropdown();
+            await LoadClientsDropdown();
             return View();
         }
 
@@ -47,49 +32,37 @@ namespace TechMove.GLMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                LoadClientsDropdown();
+                await LoadClientsDropdown();
                 return View(contract);
             }
 
-            if (file != null)
-            {
-                var extension = Path.GetExtension(file.FileName).ToLower();
+            var response = await _apiService.PostAsync("api/contracts", contract);
 
-                if (extension != ".pdf")
-                {
-                    ModelState.AddModelError("", "Please Upload a PDF file");
-                    LoadClientsDropdown();
-                    return View(contract);
-                }
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/files");
-                Directory.CreateDirectory(uploadsFolder);
-
-                var uniqueFileName = Guid.NewGuid() + "_" + file.FileName;
-                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                contract.AgreementFilePath = "/files/" + uniqueFileName;
-            }
-
-            _context.Contracts.Add(contract);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError("", "Contract could not be created through the API.");
+            await LoadClientsDropdown();
+            return View(contract);
         }
-
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var contract = _context.Contracts.Find(id);
+            var contract = await _apiService.GetSingleAsync<Contract>($"api/contracts/{id}");
 
             if (contract == null)
                 return NotFound();
 
-            LoadClientsDropdown();
+            return View(contract);
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var contract = await _apiService.GetSingleAsync<Contract>($"api/contracts/{id}");
+
+            if (contract == null)
+                return NotFound();
+
+            await LoadClientsDropdown();
             return View(contract);
         }
 
@@ -102,29 +75,23 @@ namespace TechMove.GLMS.Controllers
 
             if (!ModelState.IsValid)
             {
-                LoadClientsDropdown();
+                await LoadClientsDropdown();
                 return View(contract);
             }
 
-            _context.Contracts.Update(contract);
-            await _context.SaveChangesAsync();
+            var response = await _apiService.PutAsync($"api/contracts/{id}", contract);
 
-            return RedirectToAction(nameof(Index));
-        }
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-        public IActionResult Details(int id)
-        {
-            var contract = _context.Contracts.FirstOrDefault(c => c.ContractId == id);
-
-            if (contract == null)
-                return NotFound();
-
+            ModelState.AddModelError("", "Contract could not be updated through the API.");
+            await LoadClientsDropdown();
             return View(contract);
         }
 
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var contract = _context.Contracts.FirstOrDefault(c => c.ContractId == id);
+            var contract = await _apiService.GetSingleAsync<Contract>($"api/contracts/{id}");
 
             if (contract == null)
                 return NotFound();
@@ -136,26 +103,23 @@ namespace TechMove.GLMS.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var contract = await _context.Contracts.FindAsync(id);
+            var response = await _apiService.DeleteAsync($"api/contracts/{id}");
 
-            if (contract != null)
-            {
-                _context.Contracts.Remove(contract);
-                await _context.SaveChangesAsync();
-            }
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            return RedirectToAction(nameof(Index));
+            return View();
         }
 
-        private void LoadClientsDropdown()
+        private async Task LoadClientsDropdown()
         {
-            ViewBag.Clients = _context.Clients
-                .Select(c => new SelectListItem
-                {
-                    Value = c.ClientId.ToString(),
-                    Text = c.Name + " | " + c.Region
-                })
-                .ToList();
+            var clients = await _apiService.GetAsync<Client>("api/clients");
+
+            ViewBag.Clients = clients.Select(c => new SelectListItem
+            {
+                Value = c.ClientId.ToString(),
+                Text = c.Name + " | " + c.Region
+            }).ToList();
         }
     }
 }

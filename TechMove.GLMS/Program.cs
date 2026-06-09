@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using TechMove.GLMS.Data;
 using TechMove.GLMS.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,12 +5,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container
 builder.Services.AddControllersWithViews();
 
-// ✅ Add Database (VERY IMPORTANT)
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//// ✅ Add Database (VERY IMPORTANT)
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ✅ Add Currency API Service
-builder.Services.AddHttpClient<CurrencyService>();
+//// ✅ Add Currency API Service
+//builder.Services.AddHttpClient<CurrencyService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<ApiService>();
 
 var app = builder.Build();
 

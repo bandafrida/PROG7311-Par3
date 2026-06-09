@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using TechMove.GLMS.Data;
 using TechMove.GLMS.Models;
 using TechMove.GLMS.Services;
 
@@ -8,73 +7,63 @@ namespace TechMove.GLMS.Controllers
 {
     public class ServiceRequestsController : Controller
     {
-        private readonly AppDbContext _context;
-        private readonly CurrencyService _currencyService;
+        private readonly ApiService _apiService;
 
-        public ServiceRequestsController(AppDbContext context, CurrencyService currencyService)
+        public ServiceRequestsController(ApiService apiService)
         {
-            _context = context;
-            _currencyService = currencyService;
+            _apiService = apiService;
         }
 
-
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var requests = _context.ServiceRequests.ToList();
+            var requests = await _apiService.GetAsync<ServiceRequest>("api/servicerequests");
             return View(requests);
         }
 
-
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            LoadContractsDropdown();
+            await LoadContractsDropdown();
             return View();
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ServiceRequest request)
         {
-            var contract = _context.Contracts.FirstOrDefault(c => c.ContractId == request.ContractId);
-
-            if (contract == null || contract.Status == "Expired" || contract.Status == "On Hold")
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("", "Cannot create a service request for an expired or on-hold contract.");
-                LoadContractsDropdown();
+                await LoadContractsDropdown();
                 return View(request);
             }
 
-            request.LocalCost = await _currencyService.ConvertUsdToZar(request.Cost);
+            var response = await _apiService.PostAsync("api/servicerequests", request);
 
-            _context.ServiceRequests.Add(request);
-            await _context.SaveChangesAsync();
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError("", "Service request could not be created through the API.");
+            await LoadContractsDropdown();
+            return View(request);
         }
 
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var request = _context.ServiceRequests.FirstOrDefault(r => r.ServiceRequestId == id);
+            var request = await _apiService.GetSingleAsync<ServiceRequest>($"api/servicerequests/{id}");
 
             if (request == null)
-            {
                 return NotFound();
-            }
 
             return View(request);
         }
 
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var request = _context.ServiceRequests.Find(id);
+            var request = await _apiService.GetSingleAsync<ServiceRequest>($"api/servicerequests/{id}");
 
             if (request == null)
-            {
                 return NotFound();
-            }
 
-            LoadContractsDropdown();
+            await LoadContractsDropdown();
             return View(request);
         }
 
@@ -83,36 +72,30 @@ namespace TechMove.GLMS.Controllers
         public async Task<IActionResult> Edit(int id, ServiceRequest request)
         {
             if (id != request.ServiceRequestId)
-            {
                 return NotFound();
-            }
 
-            var contract = _context.Contracts.FirstOrDefault(c => c.ContractId == request.ContractId);
-
-            if (contract == null || contract.Status == "Expired" || contract.Status == "On Hold")
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("", "Cannot update a service request for an expired or on-hold contract.");
-                LoadContractsDropdown();
+                await LoadContractsDropdown();
                 return View(request);
             }
 
+            var response = await _apiService.PutAsync($"api/servicerequests/{id}", request);
 
-            request.LocalCost = await _currencyService.ConvertUsdToZar(request.Cost);
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            _context.ServiceRequests.Update(request);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError("", "Service request could not be updated through the API.");
+            await LoadContractsDropdown();
+            return View(request);
         }
 
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var request = _context.ServiceRequests.FirstOrDefault(r => r.ServiceRequestId == id);
+            var request = await _apiService.GetSingleAsync<ServiceRequest>($"api/servicerequests/{id}");
 
             if (request == null)
-            {
                 return NotFound();
-            }
 
             return View(request);
         }
@@ -121,20 +104,19 @@ namespace TechMove.GLMS.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var request = await _context.ServiceRequests.FindAsync(id);
+            var response = await _apiService.DeleteAsync($"api/servicerequests/{id}");
 
-            if (request != null)
-            {
-                _context.ServiceRequests.Remove(request);
-                await _context.SaveChangesAsync();
-            }
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            return RedirectToAction(nameof(Index));
+            return View();
         }
 
-        private void LoadContractsDropdown()
+        private async Task LoadContractsDropdown()
         {
-            ViewBag.Contracts = _context.Contracts
+            var contracts = await _apiService.GetAsync<Contract>("api/contracts");
+
+            ViewBag.Contracts = contracts
                 .Where(c => c.Status == "Active")
                 .Select(c => new SelectListItem
                 {

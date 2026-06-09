@@ -1,139 +1,104 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TechMove.GLMS.Data;
 using TechMove.GLMS.Models;
+using TechMove.GLMS.Services;
 
 namespace TechMove.GLMS.Controllers
 {
     public class ClientsController : Controller
     {
-        private readonly AppDbContext _context;
+        private readonly ApiService _apiService;
 
-        public ClientsController(AppDbContext context)
+        public ClientsController(ApiService apiService)
         {
-            _context = context;
+            _apiService = apiService;
         }
 
-        // =========================
-        // INDEX
-        // =========================
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var clients = _context.Clients.ToList();
+            var clients = await _apiService.GetAsync<Client>("api/clients");
             return View(clients);
         }
 
-        // =========================
-        // CREATE - GET
-        // =========================
         public IActionResult Create()
         {
             return View();
         }
 
-        // =========================
-        // CREATE - POST
-        // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Client client)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Clients.Add(client);
-                await _context.SaveChangesAsync();
+            if (!ModelState.IsValid)
+                return View(client);
 
+            var response = await _apiService.PostAsync("api/clients", client);
+
+            if (response.IsSuccessStatusCode)
                 return RedirectToAction(nameof(Index));
-            }
 
+            ModelState.AddModelError("", "Client could not be created through the API.");
             return View(client);
         }
 
-        // =========================
-        // DETAILS
-        // =========================
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var client = _context.Clients
-                .FirstOrDefault(c => c.ClientId == id);
+            var client = await _apiService.GetSingleAsync<Client>($"api/clients/{id}");
 
             if (client == null)
-            {
                 return NotFound();
-            }
 
             return View(client);
         }
 
-        // =========================
-        // EDIT - GET
-        // =========================
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var client = _context.Clients.Find(id);
+            var client = await _apiService.GetSingleAsync<Client>($"api/clients/{id}");
 
             if (client == null)
-            {
                 return NotFound();
-            }
 
             return View(client);
         }
 
-        // =========================
-        // EDIT - POST
-        // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Client client)
         {
             if (id != client.ClientId)
-            {
                 return NotFound();
-            }
 
             if (!ModelState.IsValid)
-            {
                 return View(client);
-            }
 
-            _context.Clients.Update(client);
-            await _context.SaveChangesAsync();
+            var response = await _apiService.PutAsync($"api/clients/{id}", client);
 
-            return RedirectToAction(nameof(Index));
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
+
+            ModelState.AddModelError("", "Client could not be updated through the API.");
+            return View(client);
         }
 
-        // =========================
-        // DELETE - GET
-        // =========================
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var client = _context.Clients
-                .FirstOrDefault(c => c.ClientId == id);
+            var client = await _apiService.GetSingleAsync<Client>($"api/clients/{id}");
 
             if (client == null)
-            {
                 return NotFound();
-            }
 
             return View(client);
         }
 
-        // =========================
-        // DELETE - POST
-        // =========================
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var client = await _context.Clients.FindAsync(id);
+            var response = await _apiService.DeleteAsync($"api/clients/{id}");
 
-            if (client != null)
-            {
-                _context.Clients.Remove(client);
-                await _context.SaveChangesAsync();
-            }
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            return RedirectToAction(nameof(Index));
+            return View();
         }
     }
 }
